@@ -2,9 +2,11 @@
   <section class="dialogo" aria-label="Diálogo narrativo">
     <img v-if="personagem" class="avatar" :src="avatar" alt="" />
 
-    <Quadro class="caixa">
-      <strong v-if="personagem" class="nome">{{ personagem.nome }}</strong>
-      <p class="fala">{{ texto }}</p>
+    <Quadro class="caixa" :class="tipo">
+      <div class="conteudo" aria-live="polite">
+        <strong v-if="titulo" class="titulo">{{ titulo }}</strong>
+        <p v-if="texto" class="texto">{{ texto }}</p>
+      </div>
 
       <div v-if="opcoes.length" class="opcoes">
         <button
@@ -16,6 +18,7 @@
           {{ opcao.texto }}
         </button>
       </div>
+      <button v-else-if="podeAvancar" class="continuar" type="button" @click="avancar">Continuar ▸</button>
       <p v-else class="fim">Continuação do capítulo em desenvolvimento.</p>
     </Quadro>
   </section>
@@ -28,12 +31,17 @@ export default {
   name: 'CaixaDialogo',
   components: { Quadro },
   props: {
+    // 'fala', 'situacao', 'pensamento', 'aviso' ou 'escolha': muda o aspeto da caixa.
+    tipo: { type: String, default: 'fala' },
+    // Só a Mariana e o Tiago têm avatar.
     personagem: { type: Object, default: null },
     expressao: { type: String, default: 'neutra' },
-    texto: { type: String, required: true },
+    titulo: { type: String, default: '' },
+    texto: { type: String, default: '' },
     opcoes: { type: Array, default: () => [] },
+    podeAvancar: { type: Boolean, default: false },
   },
-  emits: ['escolher'],
+  emits: ['escolher', 'avancar'],
   computed: {
     // Exemplo: assets/avatares/mariana_contente.png
     avatar() {
@@ -44,6 +52,9 @@ export default {
     // Avisa o componente pai de qual foi a opção escolhida.
     escolher(opcao) {
       this.$emit('escolher', opcao)
+    },
+    avancar() {
+      this.$emit('avancar')
     },
   },
 }
@@ -68,15 +79,88 @@ export default {
   color: #F5E6D3;
 }
 
-.nome {
+/* Situação e pensamento trocam a moldura por um contorno.
+   6px de borda + 36px de espaço = os 42px da moldura. */
+.situacao,
+.pensamento {
+  padding: 36px;
+  border: 6px dashed #F09467;
+  border-image: none;
+  border-radius: 24px;
+  background: #50364F;
+}
+
+.pensamento {
+  border-style: solid;
+  border-radius: 36px;
+  /* Espaço por baixo da caixa para as bolinhas. */
+  margin-bottom: 78px;
+}
+
+/* As duas bolinhas do balão de pensamento: uma grande e uma pequena. */
+.pensamento::before,
+.pensamento::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  border: 6px solid #F09467;
+  border-radius: 50%;
+  background: #50364F;
+}
+
+.pensamento::before {
+  left: 90px;
+  bottom: -60px;
+  width: 60px;
+  height: 48px;
+}
+
+.pensamento::after {
+  left: 42px;
+  bottom: -84px;
+  width: 36px;
+  height: 30px;
+}
+
+/* Altura mínima para a caixa não mudar de tamanho em cada fala. */
+.conteudo {
+  min-height: 96px;
+}
+
+.escolha .conteudo {
+  min-height: 0;
+  margin-bottom: 14px;
+}
+
+.titulo {
   color: #F09467;
   font-size: 1.35rem;
 }
 
-.fala {
-  margin: 4px 0 18px;
+.texto {
+  margin: 4px 0 0;
   font-size: 1.25rem;
   line-height: 1.5;
+  /* Respeita as mudanças de linha (\n) do texto. */
+  white-space: pre-line;
+}
+
+.continuar {
+  display: block;
+  margin: 12px 0 0 auto;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.continuar:hover,
+.continuar:focus-visible {
+  background: #F09467;
+  color: #1B0835;
 }
 
 .opcoes {
@@ -102,7 +186,7 @@ export default {
 }
 
 .fim {
-  margin: 0;
+  margin: 12px 0 0;
   font-style: italic;
   opacity: .8;
 }

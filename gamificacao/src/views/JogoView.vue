@@ -1,14 +1,18 @@
 <template>
   <!-- Partida a decorrer: mostra a cena guardada na store. -->
-  <Background v-if="jogo.iniciado" :cenario="cena.cenario">
+  <Background v-if="jogo.iniciado" :cenario="jogo.cena.cenario" :escurecer="tipo === 'pensamento'">
     <main class="pagina">
       <BarraSuperior :capitulo="jogo.capitulo" :indicadores="jogo.indicadores" />
       <CaixaDialogo
+        :tipo="tipo"
         :personagem="personagem"
-        :expressao="cena.expressao"
+        :expressao="jogo.fala.expressao"
+        :titulo="titulo"
         :texto="texto"
-        :opcoes="cena.opcoes"
-        @escolher="jogo.escolher"
+        :opcoes="opcoes"
+        :pode-avancar="jogo.podeAvancar"
+        @escolher="escolher"
+        @avancar="avancar"
       />
     </main>
   </Background>
@@ -26,6 +30,9 @@
       </Quadro>
     </main>
   </Background>
+
+  <!-- Fica por cima de tudo quando se muda de local ou passa tempo. -->
+  <Transicao :visivel="aMudar" :momento="passagem.momento" :local="passagem.local" />
 </template>
 
 <script>
@@ -36,36 +43,83 @@ import Background from '@/components/Background.vue'
 import BarraSuperior from '@/components/BarraSuperior.vue'
 import CaixaDialogo from '@/components/CaixaDialogo.vue'
 import Quadro from '@/components/Quadro.vue'
+import Transicao from '@/components/Transicao.vue'
 
 export default {
   name: 'JogoView',
-  components: { Background, BarraSuperior, CaixaDialogo, Quadro },
+  components: { Background, BarraSuperior, CaixaDialogo, Quadro, Transicao },
   data() {
     return {
       jogo: useJogoStore(),
       nome: '',
+      aMudar: false, // a transição está à frente da cena
+      passagem: {}, // momento e local mostrados na transição
+      temporizador: null,
     }
   },
   computed: {
-    // A store guarda só o id da cena; os dados estão em cenas.js.
-    cena() {
-      return cenas[this.jogo.cenaAtual]
+    // Sem "tipo" nos dados, é uma fala (se alguém fala) ou uma situação.
+    tipo() {
+      const { tipo, quem } = this.jogo.fala
+      return tipo || (quem ? 'fala' : 'situacao')
     },
-    // null quando ninguém está a falar (texto de situação).
+    // null no protagonista e nos textos de situação: não têm avatar.
     personagem() {
-      return personagens[this.cena.personagem] || null
+      return personagens[this.jogo.fala.quem] || null
     },
-    // Algumas cenas têm um texto diferente conforme a primeira escolha.
+    // Quem está a falar, ou o título do aviso ou da escolha.
+    titulo() {
+      if (this.jogo.fala.quem === 'protagonista') return this.jogo.jogador.nome
+      return this.personagem?.nome || this.jogo.fala.titulo
+    },
     texto() {
-      const dialogo = this.cena.dialogo
-      if (typeof dialogo === 'string') return dialogo
-      return dialogo[this.jogo.decisoes.primeiraEscolha] || dialogo.default
+      let texto = this.jogo.fala.texto || ''
+      // Algumas falas têm um texto diferente conforme a primeira escolha.
+      if (typeof texto === 'object') texto = texto[this.jogo.decisoes.primeiraEscolha]
+      return texto.replace('{nome}', this.jogo.jogador.nome)
+    },
+    // As opções só aparecem na última fala da cena.
+    opcoes() {
+      return this.jogo.naUltimaFala ? this.jogo.cena.opcoes : []
     },
   },
   methods: {
     comecar() {
-      this.jogo.comecar({ nome: this.nome })
+      this.mudarPara('primeiroDia', () => this.jogo.comecar({ nome: this.nome }))
     },
+    avancar() {
+      // Só há mudança de cena depois da última fala.
+      const proxima = this.jogo.naUltimaFala ? this.jogo.cena.proximaCena : null
+      this.mudarPara(proxima, () => this.jogo.avancar())
+    },
+    escolher(opcao) {
+      this.mudarPara(opcao.proximaCena, () => this.jogo.escolher(opcao))
+    },
+    // Se a cena seguinte tiver "passagem", escurece o ecrã, faz a mudança
+    // enquanto está escuro e volta a mostrar. Se não tiver, muda logo.
+    mudarPara(idCena, mudanca) {
+      if (this.aMudar) return
+
+      const passagem = cenas[idCena]?.passagem
+      if (!passagem) {
+        mudanca()
+        return
+      }
+
+      this.passagem = passagem
+      this.aMudar = true
+      // 500 ms é o tempo que o ecrã demora a escurecer (Transicao.vue).
+      this.temporizador = setTimeout(() => {
+        mudanca()
+        this.temporizador = setTimeout(() => {
+          this.aMudar = false
+        }, 1600)
+      }, 500)
+    },
+  },
+  // Se sairmos da página a meio, a mudança já não acontece.
+  beforeUnmount() {
+    clearTimeout(this.temporizador)
   },
 }
 </script>

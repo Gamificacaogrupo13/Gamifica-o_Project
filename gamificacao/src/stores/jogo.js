@@ -9,13 +9,31 @@ export const useJogoStore = defineStore('jogo', {
     ecra: 'menu',
     jogador: { nome: '' },
     capitulo: 1,
-    cenaAtual: 'convite',
+    cenaAtual: 'primeiroDia',
+    falaAtual: 0, // posição na lista de falas da cena
     // Ficam a 0 até a partida começar: os valores vêm do perfil dominante.
     indicadores: { energia: 0, pressao: 0, preparacao: 0, apoio: 0 },
     decisoes: {},
     relacoes: { mariana: 0, tiago: 0 },
     mensagensLidas: [],
   }),
+  getters: {
+    // A store guarda só o id da cena; os dados estão em cenas.js.
+    cena: (state) => cenas[state.cenaAtual],
+
+    fala(state) {
+      return this.cena.falas[state.falaAtual]
+    },
+
+    naUltimaFala(state) {
+      return state.falaAtual === this.cena.falas.length - 1
+    },
+
+    // Há mais falas nesta cena, ou uma cena a seguir que não depende de uma escolha.
+    podeAvancar() {
+      return !this.naUltimaFala || Boolean(this.cena.proximaCena)
+    },
+  },
   actions: {
     comecar(dados) {
       // Os valores iniciais dependem do perfil: primeiro, o questionário.
@@ -50,10 +68,19 @@ export const useJogoStore = defineStore('jogo', {
         this.indicadores[nome] = Math.max(0, Math.min(100, antes + mudanca))
       }
     },
+    avancar() {
+      if (!this.naUltimaFala) this.falaAtual++
+      else if (this.cena.proximaCena) this.mudarCena(this.cena.proximaCena)
+    },
+    mudarCena(id) {
+      this.cenaAtual = id
+      this.falaAtual = 0
+      this.capitulo = this.cena.capitulo
+    },
     escolher(opcao) {
-      // Só aceitamos uma escolha válida da cena atual.
-      const cena = cenas[this.cenaAtual]
-      const escolha = cena?.opcoes?.find((item) => item.id === opcao?.id)
+      // Só aceitamos uma escolha válida da cena atual, depois de lidas as falas.
+      if (!this.naUltimaFala) return
+      const escolha = this.cena.opcoes?.find((item) => item.id === opcao?.id)
       if (!escolha || !cenas[escolha.proximaCena]) return
 
       this.aplicarEfeitos(escolha.efeitos?.indicadores || {})
@@ -64,8 +91,7 @@ export const useJogoStore = defineStore('jogo', {
       }
 
       if (escolha.registo) this.decisoes[escolha.registo] = escolha.id
-      this.cenaAtual = escolha.proximaCena
-      this.capitulo = cenas[this.cenaAtual].capitulo
+      this.mudarCena(escolha.proximaCena)
     },
   },
   persist: true,
