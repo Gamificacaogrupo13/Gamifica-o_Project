@@ -1,26 +1,31 @@
 import { defineStore } from 'pinia'
 import { cenas } from '../data/cenas'
+import { valoresIniciais } from '../data/indicadores'
+import { useHexadStore } from './hexad'
 
 export const useJogoStore = defineStore('jogo', {
   state: () => ({
     iniciado: false,
     ecra: 'menu',
-    jogador: { nome: '', idade: null, genero: '' },
+    jogador: { nome: '' },
     capitulo: 1,
     cenaAtual: 'convite',
-    indicadores: { energia: 80, pressao: 25, felicidade: 70 },
+    // Ficam a 0 até a partida começar: os valores vêm do perfil dominante.
+    indicadores: { energia: 0, pressao: 0, preparacao: 0, apoio: 0 },
     decisoes: {},
     relacoes: { mariana: 0, tiago: 0 },
     mensagensLidas: [],
   }),
   actions: {
     comecar(dados) {
+      // Os valores iniciais dependem do perfil: primeiro, o questionário.
+      const hexad = useHexadStore()
+      if (!hexad.concluido) return
+
       this.$reset()
-      this.jogador = {
-        nome: String(dados.nome).trim(),
-        idade: Number(dados.idade),
-        genero: String(dados.genero),
-      }
+      this.jogador.nome = dados.nome.trim()
+      // Copiamos os valores para não alterar a tabela original.
+      this.indicadores = { ...valoresIniciais[hexad.perfilDominante.id] }
       this.iniciado = true
       this.ecra = 'jogo'
     },
@@ -30,18 +35,28 @@ export const useJogoStore = defineStore('jogo', {
     voltarAoMenu() {
       this.ecra = 'menu'
     },
+    aplicarEfeitos(efeitos) {
+      for (const [nome, diferenca] of Object.entries(efeitos)) {
+        if (!(nome in this.indicadores)) continue
+
+        const antes = this.indicadores[nome]
+        let mudanca = diferenca
+        // A partir de 85 de preparação, o estudo rende só metade (arredondada para cima).
+        if (nome === 'preparacao' && antes >= 85 && diferenca > 0) {
+          mudanca = Math.ceil(diferenca / 2)
+        }
+
+        // Cada indicador fica sempre entre 0 e 100.
+        this.indicadores[nome] = Math.max(0, Math.min(100, antes + mudanca))
+      }
+    },
     escolher(opcao) {
       // Só aceitamos uma escolha válida da cena atual.
       const cena = cenas[this.cenaAtual]
       const escolha = cena?.opcoes?.find((item) => item.id === opcao?.id)
       if (!escolha || !cenas[escolha.proximaCena]) return
 
-      const indicadores = escolha.efeitos?.indicadores || {}
-      for (const [nome, diferenca] of Object.entries(indicadores)) {
-        if (!(nome in this.indicadores)) continue
-        const valor = this.indicadores[nome] + diferenca
-        this.indicadores[nome] = Math.max(0, Math.min(100, valor))
-      }
+      this.aplicarEfeitos(escolha.efeitos?.indicadores || {})
 
       const relacoes = escolha.efeitos?.relacoes || {}
       for (const [nome, diferenca] of Object.entries(relacoes)) {

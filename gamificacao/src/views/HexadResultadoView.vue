@@ -41,6 +41,7 @@
       <nav class="navegacao">
         <button class="botao" type="button" @click="repetir">Repetir o questionário</button>
         <RouterLink :to="{ name: 'menu' }">Voltar ao menu</RouterLink>
+        <RouterLink :to="{ name: 'jogo' }">Ir para o jogo</RouterLink>
       </nav>
     </Quadro>
   </main>
@@ -162,6 +163,8 @@ progress {
 .navegacao {
   margin-top: 20px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   align-items: center;
 }

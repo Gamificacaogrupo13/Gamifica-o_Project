@@ -4,6 +4,12 @@
       <Quadro class="cartao">
         <h1>O nosso jogo</h1>
         <nav class="opcoes">
+          <RouterLink v-if="hexad.concluido" class="botao" :to="{ name: 'jogo' }">
+            {{ jogo.iniciado ? 'Continuar jogo' : 'Começar jogo' }}
+          </RouterLink>
+          <button v-if="hexad.concluido && jogo.iniciado" class="botao" type="button" @click="novoJogo">
+            Começar um jogo novo
+          </button>
           <RouterLink class="botao" :to="{ name: 'hexad' }">Descobrir o meu perfil de jogador</RouterLink>
           <RouterLink v-if="hexad.concluido" class="botao" :to="{ name: 'hexad-resultado' }">
             Ver o meu resultado
@@ -16,6 +22,7 @@
 
 <script>
 import { useHexadStore } from '@/stores/hexad'
+import { useJogoStore } from '@/stores/jogo'
 import Background from '@/components/Background.vue'
 import Quadro from '@/components/Quadro.vue'
 
@@ -25,7 +32,16 @@ export default {
   data() {
     return {
       hexad: useHexadStore(),
+      jogo: useJogoStore(),
     }
+  },
+  methods: {
+    novoJogo() {
+      // O progresso anterior perde-se, por isso perguntamos primeiro.
+      if (!confirm('Queres começar um jogo novo? Perdes o progresso do atual.')) return
+      this.jogo.$reset()
+      this.$router.push({ name: 'jogo' })
+    },
   },
 }
 </script>
@@ -64,7 +80,9 @@ export default {
   border: 2px solid #F5E6D3;
   background: transparent;
   color: #F5E6D3;
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .botao:hover,

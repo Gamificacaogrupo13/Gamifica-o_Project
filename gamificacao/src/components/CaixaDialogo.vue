@@ -1,34 +1,45 @@
 <template>
   <section class="dialogo" aria-label="Diálogo narrativo">
-    <div class="cabecalho">
-      <span class="retrato" aria-hidden="true">{{ personagem ? personagem.nome.charAt(0) : '✦' }}</span>
-      <strong>{{ personagem ? personagem.nome : 'Narrador' }}</strong>
-    </div>
-    <p class="fala">{{ texto }}</p>
+    <img v-if="personagem" class="avatar" :src="avatar" alt="" />
 
-    <div v-if="opcoes.length" class="opcoes">
-      <button
-        v-for="opcao in opcoes"
-        :key="opcao.id"
-        type="button"
-        @click="escolher(opcao)"
-      >
-        {{ opcao.texto }}
-      </button>
-    </div>
-    <p v-else class="fim">Continuação do capítulo em desenvolvimento.</p>
+    <Quadro class="caixa">
+      <strong v-if="personagem" class="nome">{{ personagem.nome }}</strong>
+      <p class="fala">{{ texto }}</p>
+
+      <div v-if="opcoes.length" class="opcoes">
+        <button
+          v-for="opcao in opcoes"
+          :key="opcao.id"
+          type="button"
+          @click="escolher(opcao)"
+        >
+          {{ opcao.texto }}
+        </button>
+      </div>
+      <p v-else class="fim">Continuação do capítulo em desenvolvimento.</p>
+    </Quadro>
   </section>
 </template>
 
 <script>
+import Quadro from '@/components/Quadro.vue'
+
 export default {
   name: 'CaixaDialogo',
+  components: { Quadro },
   props: {
     personagem: { type: Object, default: null },
+    expressao: { type: String, default: 'neutra' },
     texto: { type: String, required: true },
     opcoes: { type: Array, default: () => [] },
   },
   emits: ['escolher'],
+  computed: {
+    // Exemplo: assets/avatares/mariana_contente.png
+    avatar() {
+      return `${import.meta.env.BASE_URL}assets/avatares/${this.personagem.id}_${this.expressao}.png`
+    },
+  },
   methods: {
     // Avisa o componente pai de qual foi a opção escolhida.
     escolher(opcao) {
@@ -40,37 +51,32 @@ export default {
 
 <style scoped>
 .dialogo {
-  background: #fffdf8;
-  border: 3px solid #243b4a;
-  border-radius: 12px;
-  box-shadow: 6px 6px 0 #243b4a;
-  padding: 22px;
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
 }
 
-.cabecalho {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #243b4a;
-  font-size: 1.15rem;
+/* O avatar fica atrás da caixa, que lhe tapa a parte de baixo. */
+.avatar {
+  display: block;
+  width: 312px;
+  max-width: 60%;
+  margin: 0 0 -12px 24px;
+  image-rendering: pixelated;
 }
 
-.retrato {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #243b4a;
-  border-radius: 8px;
-  background: #dcebe7;
-  font-size: 1.5rem;
-  font-weight: 800;
+.caixa {
+  position: relative;
+  color: #F5E6D3;
+}
+
+.nome {
+  color: #F09467;
+  font-size: 1.35rem;
 }
 
 .fala {
-  line-height: 1.7;
-  font-size: 1.08rem;
-  margin: 18px 0 22px;
+  margin: 4px 0 18px;
+  font-size: 1.25rem;
+  line-height: 1.5;
 }
 
 .opcoes {
@@ -79,27 +85,25 @@ export default {
 }
 
 .opcoes button {
-  width: 100%;
-  padding: 13px 15px;
-  border: 2px solid #243b4a;
-  border-radius: 8px;
-  background: #dcebe7;
-  color: #243b4a;
+  padding: 12px 14px;
+  border: 2px solid #1B0835;
+  border-radius: 0;
+  background: #1B0835;
+  color: #F5E6D3;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background .15s, transform .15s;
 }
 
 .opcoes button:hover,
 .opcoes button:focus-visible {
-  background: #e8b77b;
-  transform: translateX(3px);
+  background: #F09467;
+  color: #1B0835;
 }
 
 .fim {
-  margin-bottom: 0;
-  color: #526977;
+  margin: 0;
   font-style: italic;
+  opacity: .8;
 }
 </style>
