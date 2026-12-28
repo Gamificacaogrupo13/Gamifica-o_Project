@@ -1,5 +1,5 @@
 <template>
-    <div class = "cenario" :class="{ escuro: escurecer }" :style="{backgroundImage:`url(${imagem})`}">
+    <div class = "cenario" :class="{ escuro: escurecer, entardecer }" :style="{backgroundImage:`url(${imagem})`}">
         <slot/>
     </div>
 </template>
@@ -9,7 +9,8 @@ export default {
     name: "Background",
     props:
         {cenario: {type : String, required : true},
-        escurecer: {type : Boolean, default : false}
+        escurecer: {type : Boolean, default : false},
+        entardecer: {type : Boolean, default : false}
 },
     computed: {
         imagem(){
@@ -38,6 +39,13 @@ export default {
   animation: escurecer 0.4s ease;
 }
 
+/* A imagem desce até ao sítio, por cima da cor mais clara, como o sol a pôr-se */
+.entardecer {
+  background-color: #C96E5B;
+  background-repeat: no-repeat;
+  animation: entardecer 3s steps(30);
+}
+
 /* O conteúdo do slot fica por cima da camada escura */
 .cenario > * {
   position: relative;
@@ -52,7 +60,14 @@ export default {
   }
 }
 
+@keyframes entardecer {
+  from {
+    background-position: center -100vh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .entardecer,
   .escuro::before {
     animation: none;
   }

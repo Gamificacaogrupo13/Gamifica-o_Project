@@ -19,7 +19,7 @@
         </button>
       </div>
       <button v-else-if="podeAvancar" class="continuar" type="button" @click="avancar">Continuar ▸</button>
-      <p v-else class="fim">Continuação do capítulo em desenvolvimento.</p>
+      <p v-else class="fim">Continuação da história em desenvolvimento.</p>
     </Quadro>
   </section>
 </template>

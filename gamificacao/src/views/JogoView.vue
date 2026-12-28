@@ -1,8 +1,14 @@
 <template>
   <!-- Partida a decorrer: mostra a cena guardada na store. -->
-  <Background v-if="jogo.iniciado" :cenario="jogo.cena.cenario" :escurecer="tipo === 'pensamento'">
+  <Background
+    v-if="jogo.iniciado"
+    :cenario="jogo.cena.cenario"
+    :escurecer="tipo === 'pensamento'"
+    :entardecer="Boolean(jogo.cena.calendario)"
+  >
     <main class="pagina">
       <BarraSuperior :capitulo="jogo.capitulo" :indicadores="jogo.indicadores" />
+      <Calendario v-if="jogo.cena.calendario" :mes="jogo.cena.calendario" />
       <CaixaDialogo
         :tipo="tipo"
         :personagem="personagem"
@@ -41,13 +47,14 @@ import { personagens } from '@/data/personagens'
 import { useJogoStore } from '@/stores/jogo'
 import Background from '@/components/Background.vue'
 import BarraSuperior from '@/components/BarraSuperior.vue'
+import Calendario from '@/components/Calendario.vue'
 import CaixaDialogo from '@/components/CaixaDialogo.vue'
 import Quadro from '@/components/Quadro.vue'
 import Transicao from '@/components/Transicao.vue'
 
 export default {
   name: 'JogoView',
-  components: { Background, BarraSuperior, CaixaDialogo, Quadro, Transicao },
+  components: { Background, BarraSuperior, Calendario, CaixaDialogo, Quadro, Transicao },
   data() {
     return {
       jogo: useJogoStore(),
@@ -89,7 +96,7 @@ export default {
     },
     avancar() {
       // Só há mudança de cena depois da última fala.
-      const proxima = this.jogo.naUltimaFala ? this.jogo.cena.proximaCena : null
+      const proxima = this.jogo.naUltimaFala ? this.jogo.proximaCena : null
       this.mudarPara(proxima, () => this.jogo.avancar())
     },
     escolher(opcao) {
@@ -101,7 +108,8 @@ export default {
       if (this.aMudar) return
 
       const passagem = cenas[idCena]?.passagem
-      if (!passagem) {
+      const mesmoLocal = cenas[idCena]?.cenario === this.jogo.cena.cenario
+      if (!passagem || (passagem.soSeMudarLocal && mesmoLocal)) {
         mudanca()
         return
       }

@@ -5,13 +5,18 @@
 //   expressao  neutra, contente, surpresa, pensativa ou desanimo (só Mariana e Tiago)
 //   tipo       'pensamento', 'aviso' ou 'escolha'. Nas falas normais não é preciso.
 //   titulo     título do aviso, pergunta da escolha ou nome de quem fala sem ter
-//              avatar (nesse caso, com tipo 'fala', como a funcionária)
+//              avatar (nesse caso, com tipo 'fala', como o professor)
 // Dentro dos textos, {nome} é trocado pelo nome do jogador.
 //
 // Com "passagem", a cena começa com uma transição que mostra o momento e o local.
-// Usa-se quando muda o sítio ou passa tempo.
+// Usa-se quando muda o sítio ou passa tempo. Com "soSeMudarLocal", só aparece a quem
+// vem de outro sítio.
 //
-// No fim das falas, a cena mostra as "opcoes" ou segue para a "proximaCena".
+// Com "calendario", mostra as folhas do calendário com esse mês. Usa-se quando passam
+// semanas ou meses.
+//
+// No fim das falas, a cena mostra as "opcoes" ou segue para a "proximaCena",
+// que pode depender da primeira escolha: { almoco: '...', matricula: '...' }.
 export const cenas = {
   // P0 · Primeiro dia
   primeiroDia: {
@@ -169,7 +174,7 @@ export const cenas = {
       { texto: 'O telemóvel vibra. É uma fotografia enviada pela Mariana. Reconheces a sala. Na cadeira ao lado dela está a mochila que ontem trazia às costas.' },
       { tipo: 'aviso', titulo: 'Mariana · Mensagem', texto: '«Hoje guardei-te eu o lugar.»' },
     ],
-    // Falta a D2 (primeiro trabalho de grupo): será a proximaCena.
+    proximaCena: 'atividade',
   },
 
   // S1 · Caminho da matrícula: a despedida
@@ -248,6 +253,287 @@ export const cenas = {
       { quem: 'tiago', expressao: 'contente', texto: 'Menos uma preocupação!' },
       { texto: 'Cumprimentas os dois e sentas-te num lugar livre perto deles. Pouco depois, o professor entra na sala e dá início à aula.' },
     ],
-    // Falta a D2 (primeiro trabalho de grupo): será a proximaCena.
+    proximaCena: 'atividade',
+  },
+
+  // D2 · Cena 10 · O professor lança a atividade
+  atividade: {
+    id: 'atividade',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    passagem: { momento: 'Segundo dia', local: 'Sala de aula', soSeMudarLocal: true },
+    falas: [
+      { texto: 'Depois de uma breve apresentação dos conteúdos da unidade curricular, o professor interrompe a aula e aproxima-se da turma.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Bem, já chega de me ouvirem falar. Vamos fazer uma pequena atividade para nos conhecermos melhor.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Quero que formem grupos de três pessoas e pensem numa aplicação que vos teria dado jeito no vosso primeiro dia de universidade.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Têm quinze minutos para discutir a ideia e fazer um pequeno esboço. Não se preocupem, isto não conta para avaliação.' },
+      { texto: 'Rapidamente, o silêncio da sala dá lugar a várias conversas. Alguns estudantes começam a trocar de lugar e a formar grupos.' },
+    ],
+    // Depende da escolha do primeiro dia.
+    proximaCena: { almoco: 'grupoAutomatico', matricula: 'grupoEscolha' },
+  },
+
+  // D2 · Depois do almoço: o grupo forma-se sem escolha
+  grupoAutomatico: {
+    id: 'grupoAutomatico',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'mariana', expressao: 'neutra', texto: 'Então, ficamos os três?' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Por mim, está feito. E já tenho uma ideia.' },
+      { quem: 'mariana', expressao: 'pensativa', texto: 'Deixa-me adivinhar… Uma aplicação para encontrar a cantina?' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Estás a ver? Já somos dois a achar que faz falta.' },
+      { quem: 'protagonista', texto: 'Depois de ontem, acho que temos aqui um problema real para resolver.' },
+    ],
+    proximaCena: 'esboco',
+  },
+
+  // D2 · Depois da matrícula: perguntar ou esperar
+  grupoEscolha: {
+    id: 'grupoEscolha',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { texto: 'Olhas para a Mariana e para o Tiago. Os dois já começaram a conversar sobre a atividade. À tua volta, os restantes colegas começam a formar grupos.' },
+      { tipo: 'pensamento', texto: 'Podia perguntar-lhes se ainda têm lugar… Mas se calhar já combinaram com alguém.' },
+      { tipo: 'escolha', titulo: 'O que fazes?' },
+    ],
+    opcoes: [
+      {
+        id: 'perguntar',
+        texto: 'Perguntar à Mariana e ao Tiago se ainda têm lugar.',
+        proximaCena: 'grupoPerguntar',
+        registo: 'formacaoGrupo',
+        efeitos: {
+          indicadores: { energia: -2, pressao: -3, apoio: 4 },
+        },
+      },
+      {
+        id: 'esperar',
+        texto: 'Esperar que alguém tome a iniciativa.',
+        proximaCena: 'grupoEsperar',
+        registo: 'formacaoGrupo',
+        efeitos: {
+          indicadores: { energia: -1, pressao: 3, apoio: 2 },
+        },
+      },
+    ],
+  },
+
+  // D2 · Perguntar
+  grupoPerguntar: {
+    id: 'grupoPerguntar',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Olhem, já têm grupo completo?' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Não! Queres ficar connosco?' },
+      { quem: 'protagonista', texto: 'Sim, pode ser!' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Boa, assim já estamos os três.' },
+    ],
+    proximaCena: 'esboco',
+  },
+
+  // D2 · Esperar
+  grupoEsperar: {
+    id: 'grupoEsperar',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { texto: 'Passam alguns instantes. Finges estar a organizar os teus apontamentos enquanto esperas que alguém se aproxime.' },
+      { tipo: 'pensamento', texto: 'Se calhar já devia ter perguntado…' },
+      { quem: 'tiago', expressao: 'neutra', texto: 'Olha, já tens grupo?' },
+      { quem: 'protagonista', texto: 'Ainda não.' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Então chega-te para aqui. Falta-nos uma pessoa.' },
+      { quem: 'protagonista', texto: 'Boa! Então fico convosco.' },
+    ],
+    proximaCena: 'esboco',
+  },
+
+  // Cena 11 · O primeiro trabalho em conjunto
+  esboco: {
+    id: 'esboco',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { texto: 'Os três aproximam as cadeiras e a Mariana tira uma folha do caderno, colocando-a no centro da mesa.' },
+      { quem: 'tiago', expressao: 'pensativa', texto: 'Então, e se fizéssemos uma espécie de Google Maps da universidade?' },
+      { quem: 'mariana', expressao: 'neutra', texto: 'Com os edifícios, as salas e essas coisas?' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Sim, mas com atenção especial à cantina, obviamente.' },
+      { quem: 'protagonista', texto: 'E se tivesse fotografias das entradas dos edifícios? Saber onde fica um edifício é uma coisa, descobrir por onde se entra é outra.' },
+      { quem: 'mariana', expressao: 'neutra', texto: 'Por acaso, isso tinha-me dado bastante jeito ontem.' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Pronto, está encontrada a nossa ideia.' },
+      { texto: 'A Mariana começa a desenhar o esboço da aplicação enquanto os três vão discutindo as funcionalidades que poderiam incluir.' },
+      { quem: 'mariana', expressao: 'pensativa', texto: 'Falta-nos um nome.' },
+      { quem: 'tiago', expressao: 'neutra', texto: 'Perdidos e Achados.' },
+      { quem: 'protagonista', texto: 'Acho que isso já existe para outra coisa.' },
+      { texto: 'Entre algumas brincadeiras e sugestões, acabam por concluir o esboço poucos minutos antes do tempo terminar.' },
+    ],
+    proximaCena: 'surpresa',
+  },
+
+  // Cena 12 · Uma surpresa inesperada
+  surpresa: {
+    id: 'surpresa',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { tipo: 'fala', titulo: 'Professor', texto: 'Muito bem, vamos então conhecer as vossas ideias. Quero que cada grupo venha aqui à frente apresentar brevemente aquilo que desenvolveu.' },
+      { texto: 'A sala enche-se de murmúrios. Não estavas à espera de ter de apresentar o trabalho.' },
+      { tipo: 'pensamento', texto: 'Espera… apresentar? Já?' },
+      { quem: 'tiago', expressao: 'surpresa', texto: 'Essa parte ele não tinha dito.' },
+      { quem: 'mariana', expressao: 'neutra', texto: 'Também não deve ser nada de especial. Eu posso explicar a ideia geral.' },
+      { quem: 'tiago', expressao: 'neutra', texto: 'Eu mostro o desenho.' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Queres explicar a parte das fotografias? A ideia foi tua.' },
+      { texto: 'Olhas para o resto da turma. Ainda ontem não conhecias ninguém e agora tens de falar à frente de todos.' },
+      { texto: 'Sentes o coração a acelerar ligeiramente.' },
+      { tipo: 'escolha', titulo: 'O que fazes?' },
+    ],
+    opcoes: [
+      {
+        id: 'apresentar',
+        texto: 'Aceitar e apresentar a tua parte.',
+        proximaCena: 'apresentar',
+        registo: 'primeiraApresentacao',
+        efeitos: {
+          indicadores: { energia: -6, pressao: -4, preparacao: 4 },
+        },
+      },
+      {
+        id: 'pedirMariana',
+        texto: 'Pedir à Mariana que explique essa parte por ti.',
+        proximaCena: 'pedirMariana',
+        registo: 'primeiraApresentacao',
+        efeitos: {
+          indicadores: { energia: -1, pressao: -6, apoio: 1 },
+        },
+      },
+      {
+        id: 'preparar',
+        texto: 'Pedir algum tempo para preparares o que vais dizer.',
+        proximaCena: 'preparar',
+        registo: 'primeiraApresentacao',
+        efeitos: {
+          indicadores: { energia: -4, pressao: -3, preparacao: 5 },
+        },
+      },
+    ],
+  },
+
+  // Cena 13 · A · Apresentar
+  apresentar: {
+    id: 'apresentar',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Sim, eu explico essa parte.' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Perfeito! Então começamos nós e depois passamos para ti.' },
+      { texto: 'Chega a vez do vosso grupo. Levantam-se e dirigem-se à frente da sala.' },
+      { texto: 'Enquanto a Mariana apresenta a ideia, tentas organizar mentalmente aquilo que vais dizer.' },
+      { quem: 'mariana', expressao: 'neutra', texto: 'E agora vamos explicar uma das funcionalidades da nossa aplicação.' },
+      { texto: 'Os olhares da turma viram-se para ti.' },
+      { quem: 'protagonista', texto: 'Bem… basicamente, para além do mapa, a nossa aplicação teria fotografias das entradas dos edifícios. Assim, os estudantes conseguiam perceber exatamente por onde entrar.' },
+      { quem: 'protagonista', texto: 'Algo que, por experiência própria, ontem teria dado bastante jeito.' },
+      { texto: 'Alguns colegas riem-se. Acabas por relaxar e explicar o resto da ideia com mais naturalidade.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Muito bem, parece-me uma funcionalidade bastante útil.' },
+      { tipo: 'pensamento', texto: 'Estava a fazer disto uma coisa muito maior do que realmente era.' },
+    ],
+    proximaCena: 'fimAula',
+  },
+
+  // Cena 13 · B · Pedir à Mariana
+  pedirMariana: {
+    id: 'pedirMariana',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Importas-te de explicar essa parte também? Não estava mesmo à espera de ter de apresentar hoje.' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Sim, claro. Sem problema.' },
+      { quem: 'tiago', expressao: 'neutra', texto: 'Então segura aqui o desenho, que assim consigo explicar melhor.' },
+      { texto: 'Durante a apresentação, limitas-te a mostrar o esboço enquanto a Mariana e o Tiago explicam a ideia.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Gostei particularmente da ideia das fotografias. Como é que se lembraram disso?' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Por acaso, essa ideia foi de quem está aqui ao meu lado.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Muito bem pensado!' },
+      { texto: 'Regressas ao teu lugar com uma sensação de alívio.' },
+      { tipo: 'pensamento', texto: 'Ainda bem que a Mariana não se importou. Talvez para a próxima consiga apresentar.' },
+    ],
+    proximaCena: 'fimAula',
+  },
+
+  // Cena 13 · C · Preparar antes de falar
+  preparar: {
+    id: 'preparar',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Posso explicar, mas deem-me só uns minutos para pensar no que vou dizer.' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Claro! Ainda temos uns grupos à nossa frente.' },
+      { quem: 'tiago', expressao: 'pensativa', texto: 'Também vou aproveitar para tentar perceber o meu próprio desenho.' },
+      { texto: 'Pegas no caderno e escreves algumas palavras-chave para te orientares durante a apresentação.' },
+      { texto: 'Poucos minutos depois, chega a vossa vez.' },
+      { quem: 'protagonista', texto: 'Uma das funcionalidades que pensámos incluir foi a possibilidade de consultar fotografias das entradas dos edifícios.' },
+      { texto: 'Consultas brevemente o caderno e continuas a explicação.' },
+      { quem: 'protagonista', texto: 'Desta forma, seria mais fácil encontrar as entradas, principalmente para quem está a chegar à universidade pela primeira vez.' },
+      { tipo: 'fala', titulo: 'Professor', texto: 'Muito bem, é uma boa solução para um problema bastante comum.' },
+      { tipo: 'pensamento', texto: 'Ainda bem que tive aqueles minutos para me organizar.' },
+    ],
+    proximaCena: 'fimAula',
+  },
+
+  // Cena 14 · O fim da aula
+  fimAula: {
+    id: 'fimAula',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { tipo: 'fala', titulo: 'Professor', texto: 'Bom trabalho, pessoal. Espero que tenham aproveitado para conhecer melhor os vossos colegas. Para a semana começamos a entrar na matéria a sério.' },
+      { quem: 'tiago', expressao: 'surpresa', texto: 'Como assim? E eu a pensar que ia ser sempre assim.' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Sonha, sonha…' },
+      { texto: 'A aula termina. Dobras a folha com o esboço dos três e guardas o desenho numa pasta.' },
+      { quem: 'mariana', expressao: 'neutra', texto: 'Vamos almoçar?' },
+      { quem: 'tiago', expressao: 'contente', texto: 'Desta vez já sei o caminho!' },
+    ],
+    // Depende da escolha do primeiro dia.
+    proximaCena: { almoco: 'segundoAlmoco', matricula: 'primeiroAlmoco' },
+  },
+
+  // Cena 14 · Quem já almoçou com eles no primeiro dia
+  segundoAlmoco: {
+    id: 'segundoAlmoco',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Desde que não demos outra volta ao edifício inteiro, por mim tudo bem.' },
+    ],
+    proximaCena: 'passarDias',
+  },
+
+  // Cena 14 · Quem tratou da matrícula no primeiro dia
+  primeiroAlmoco: {
+    id: 'primeiroAlmoco',
+    capitulo: 1,
+    cenario: 'Sala_aula',
+    falas: [
+      { quem: 'protagonista', texto: 'Hoje já posso ir convosco!' },
+      { quem: 'mariana', expressao: 'contente', texto: 'Boa! Dá-me o teu número, entretanto criamos um grupo.' },
+    ],
+    proximaCena: 'passarDias',
+  },
+
+  // Cena 15 · O passar dos dias
+  passarDias: {
+    id: 'passarDias',
+    capitulo: 1,
+    cenario: 'Fim_tarde',
+    calendario: 'Setembro',
+    falas: [
+      { texto: 'Os primeiros dias transformaram-se em semanas.' },
+      { texto: 'Já conheces os caminhos entre os edifícios, começaste a habituar-te aos horários e deixaste de precisar de consultar o mapa sempre que mudas de sala.' },
+      { texto: 'A Mariana e o Tiago tornaram-se presenças habituais nos teus dias.' },
+      { texto: 'No entanto, entre as aulas e os momentos de convívio, começam também a surgir as primeiras responsabilidades académicas.' },
+      { texto: 'E a matéria começa a acumular-se…' },
+      { tipo: 'aviso', titulo: 'Fim do Capítulo 1', texto: 'Uma nova etapa' },
+    ],
+    // Falta o Capítulo 2: a primeira cena será a proximaCena.
   },
 }

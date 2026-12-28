@@ -29,9 +29,17 @@ export const useJogoStore = defineStore('jogo', {
       return state.falaAtual === this.cena.falas.length - 1
     },
 
-    // Há mais falas nesta cena, ou uma cena a seguir que não depende de uma escolha.
+    // O id da cena que vem a seguir. Pode ser sempre a mesma ou depender
+    // do que o jogador escolheu no primeiro dia.
+    proximaCena(state) {
+      const proxima = this.cena.proximaCena
+      if (typeof proxima === 'object') return proxima[state.decisoes.primeiraEscolha]
+      return proxima
+    },
+
+    // Há mais falas nesta cena, ou uma cena a seguir sem ser preciso escolher.
     podeAvancar() {
-      return !this.naUltimaFala || Boolean(this.cena.proximaCena)
+      return !this.naUltimaFala || Boolean(this.proximaCena)
     },
   },
   actions: {
@@ -70,7 +78,7 @@ export const useJogoStore = defineStore('jogo', {
     },
     avancar() {
       if (!this.naUltimaFala) this.falaAtual++
-      else if (this.cena.proximaCena) this.mudarCena(this.cena.proximaCena)
+      else if (this.proximaCena) this.mudarCena(this.proximaCena)
     },
     mudarCena(id) {
       this.cenaAtual = id
