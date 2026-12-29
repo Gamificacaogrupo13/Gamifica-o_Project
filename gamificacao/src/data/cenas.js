@@ -39,9 +39,11 @@
 import { cenasCapitulo1 } from './cenasCapitulo1'
 import { cenasCapitulo2 } from './cenasCapitulo2'
 import { cenasCapitulo3 } from './cenasCapitulo3'
+import { cenasCapitulo4 } from './cenasCapitulo4'
 
 export const cenas = {
   ...cenasCapitulo1,
   ...cenasCapitulo2,
   ...cenasCapitulo3,
+  ...cenasCapitulo4,
 }

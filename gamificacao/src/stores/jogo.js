@@ -57,6 +57,7 @@ export const useJogoStore = defineStore('jogo', {
       const { energia, pressao, preparacao, apoio } = state.indicadores
       if (pressao >= 50 && texto.pressao) return texto.pressao
       if (energia <= 45 && texto.energia) return texto.energia
+      if (apoio >= 70 && texto.apoioMuitoAlto) return texto.apoioMuitoAlto
       if (apoio >= 55 && texto.apoio) return texto.apoio
       if (preparacao >= 75 && texto.preparacao) return texto.preparacao
       return texto.equilibrado

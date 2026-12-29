@@ -1020,5 +1020,6 @@ export const cenasCapitulo3 = {
     falas: [
       { tipo: 'aviso', titulo: 'Fim do Capítulo 3', texto: 'Está tudo bem?' },
     ],
+    proximaCena: 'cincoMesesDepois',
   },
 }
