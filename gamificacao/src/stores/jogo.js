@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { calcularFrequencia, calcularTrabalho } from '../data/avaliacao'
 import { cenas } from '../data/cenas'
 import { valoresIniciais } from '../data/indicadores'
 import { useHexadStore } from './hexad'
@@ -14,6 +15,10 @@ export const useJogoStore = defineStore('jogo', {
     // Ficam a 0 até a partida começar: os valores vêm do perfil dominante.
     indicadores: { energia: 0, pressao: 0, preparacao: 0, apoio: 0 },
     decisoes: {},
+    indicadoresProva: null, // cópia dos indicadores à entrada da frequência
+    apoioAntesFerias: 0,
+    sobrecarga: {}, // um registo (true ou false) por cada momento
+    notas: null, // { frequencia, trabalho }, depois de publicadas
     relacoes: { mariana: 0, tiago: 0 },
     mensagensLidas: [],
   }),
@@ -30,12 +35,35 @@ export const useJogoStore = defineStore('jogo', {
     },
 
     // O id da cena que vem a seguir. Pode ser sempre a mesma ou depender
-    // do que o jogador escolheu no primeiro dia.
+    // de uma decisão anterior.
     proximaCena(state) {
       const proxima = this.cena.proximaCena
-      if (typeof proxima === 'object') return proxima[state.decisoes.primeiraEscolha]
+      if (typeof proxima === 'object') return proxima[state.decisoes[proxima.decisao]]
       return proxima
     },
+
+    // O texto da fala. Pode ser sempre o mesmo, depender de uma decisão
+    // anterior ou do estado do protagonista.
+    texto(state) {
+      const texto = this.fala.texto || ''
+      if (typeof texto === 'string') return texto
+      if (Array.isArray(texto)) {
+        const { decisoes } = state
+        return texto.find((item) => !item.decisao || decisoes[item.decisao] === item.opcao).texto
+      }
+      if (texto.decisao) return texto[state.decisoes[texto.decisao]]
+
+      // Conta a primeira condição que se verifique e que tenha texto nesta cena.
+      const { energia, pressao, preparacao, apoio } = state.indicadores
+      if (pressao >= 50 && texto.pressao) return texto.pressao
+      if (energia <= 45 && texto.energia) return texto.energia
+      if (apoio >= 55 && texto.apoio) return texto.apoio
+      if (preparacao >= 75 && texto.preparacao) return texto.preparacao
+      return texto.equilibrado
+    },
+
+    // Getter que devolve uma função, para receber a opção que queremos verificar.
+    estaBloqueada: (state) => (opcao) => state.apoioAntesFerias < (opcao.apoioMinimo || 0),
 
     // Há mais falas nesta cena, ou uma cena a seguir sem ser preciso escolher.
     podeAvancar() {
@@ -78,18 +106,46 @@ export const useJogoStore = defineStore('jogo', {
     },
     avancar() {
       if (!this.naUltimaFala) this.falaAtual++
-      else if (this.proximaCena) this.mudarCena(this.proximaCena)
+      else if (this.proximaCena) {
+        const proxima = this.proximaCena
+        this.aplicarEfeitos(this.cena.aoSair || {})
+        this.mudarCena(proxima)
+      }
     },
     mudarCena(id) {
       this.cenaAtual = id
       this.falaAtual = 0
       this.capitulo = this.cena.capitulo
+
+      // A nota da frequência usa os indicadores deste momento, não os seguintes.
+      if (this.cena.guardarProva) this.indicadoresProva = { ...this.indicadores }
+      if (this.cena.calcularNotas) this.calcularNotas()
+      if (this.cena.guardarApoio) this.apoioAntesFerias = this.indicadores.apoio
+
+      const momento = this.cena.registarSobrecarga
+      if (momento) {
+        const { energia, pressao } = this.indicadores
+        this.sobrecarga[momento] = energia <= 45 || pressao >= 50
+      }
+    },
+    calcularNotas() {
+      const frequencia = calcularFrequencia(this.indicadoresProva)
+      const trabalho = calcularTrabalho(this.decisoes)
+      this.notas = { frequencia, trabalho }
+
+      // Guardamos o resultado como uma decisão, para a história seguir por ele.
+      if (frequencia >= 14 && trabalho >= 14) this.decisoes.resultado = 'bons'
+      else if (frequencia < 14 && trabalho < 14) this.decisoes.resultado = 'baixos'
+      else {
+        this.decisoes.resultado = 'mistos'
+        this.decisoes.notaBaixa = frequencia < 14 ? 'frequencia' : 'trabalho'
+      }
     },
     escolher(opcao) {
       // Só aceitamos uma escolha válida da cena atual, depois de lidas as falas.
       if (!this.naUltimaFala) return
       const escolha = this.cena.opcoes?.find((item) => item.id === opcao?.id)
-      if (!escolha || !cenas[escolha.proximaCena]) return
+      if (!escolha || !cenas[escolha.proximaCena] || this.estaBloqueada(escolha)) return
 
       this.aplicarEfeitos(escolha.efeitos?.indicadores || {})
 

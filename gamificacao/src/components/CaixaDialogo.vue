@@ -13,9 +13,13 @@
           v-for="opcao in opcoes"
           :key="opcao.id"
           type="button"
+          :class="{ bloqueada: opcao.bloqueada }"
+          :style="opcao.bloqueada ? { backgroundImage: `url(${cadeado})` } : null"
+          :disabled="opcao.bloqueada"
           @click="escolher(opcao)"
         >
-          {{ opcao.texto }}
+          <span class="texto-opcao">{{ opcao.texto }}</span>
+          <span v-if="opcao.bloqueada" class="bloqueio">{{ opcao.bloqueio }}</span>
         </button>
       </div>
       <button v-else-if="podeAvancar" class="continuar" type="button" @click="avancar">Continuar ▸</button>
@@ -46,6 +50,9 @@ export default {
     // Exemplo: assets/avatares/mariana_contente.png
     avatar() {
       return `${import.meta.env.BASE_URL}assets/avatares/${this.personagem.id}_${this.expressao}.png`
+    },
+    cadeado() {
+      return `${import.meta.env.BASE_URL}assets/ui/cadeado.svg`
     },
   },
   methods: {
@@ -179,8 +186,28 @@ export default {
   cursor: pointer;
 }
 
-.opcoes button:hover,
-.opcoes button:focus-visible {
+/* Opção que se vê mas ainda não se pode escolher: cadeado e explicação. */
+.opcoes .bloqueada {
+  padding-left: 52px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: 16px center;
+  background-size: 20px;
+  cursor: default;
+}
+
+.bloqueada .texto-opcao {
+  opacity: .7;
+}
+
+.bloqueio {
+  display: block;
+  margin-top: 4px;
+  font-size: .85em;
+}
+
+.opcoes button:enabled:hover,
+.opcoes button:enabled:focus-visible {
   background: #F09467;
   color: #1B0835;
 }

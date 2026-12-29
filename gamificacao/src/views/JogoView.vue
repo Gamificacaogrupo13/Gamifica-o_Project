@@ -80,14 +80,19 @@ export default {
       return this.personagem?.nome || this.jogo.fala.titulo
     },
     texto() {
-      let texto = this.jogo.fala.texto || ''
-      // Algumas falas têm um texto diferente conforme a primeira escolha.
-      if (typeof texto === 'object') texto = texto[this.jogo.decisoes.primeiraEscolha]
-      return texto.replace('{nome}', this.jogo.jogador.nome)
+      return this.jogo.texto
+        .replace('{nome}', this.jogo.jogador.nome)
+        .replace('{notaFrequencia}', this.jogo.notas?.frequencia)
+        .replace('{notaTrabalho}', this.jogo.notas?.trabalho)
     },
     // As opções só aparecem na última fala da cena.
     opcoes() {
-      return this.jogo.naUltimaFala ? this.jogo.cena.opcoes : []
+      if (!this.jogo.naUltimaFala || !this.jogo.cena.opcoes) return []
+      // Juntamos a cada opção se está bloqueada, para a caixa a desenhar.
+      return this.jogo.cena.opcoes.map((opcao) => ({
+        ...opcao,
+        bloqueada: this.jogo.estaBloqueada(opcao),
+      }))
     },
   },
   methods: {
