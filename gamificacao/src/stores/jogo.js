@@ -25,6 +25,7 @@ export const useJogoStore = defineStore('jogo', {
     sobrecarga: {}, // um registo (true ou false) por cada momento
     notas: null, // { frequencia, trabalho }, depois de publicadas
     relacoes: { mariana: 0, tiago: 0 },
+    mensagem: '', // a que o jogador escreve no fim, se quiser
     mensagensLidas: [],
   }),
   getters: {
@@ -98,6 +99,9 @@ export const useJogoStore = defineStore('jogo', {
     },
     continuar() {
       if (this.iniciado) this.ecra = 'jogo'
+    },
+    guardarMensagem(texto) {
+      this.mensagem = texto.trim().slice(0, 200)
     },
     voltarAoMenu() {
       this.ecra = 'menu'

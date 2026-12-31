@@ -143,6 +143,16 @@ export const cenasCapitulo4 = {
       { texto: 'A pressão para alcançar bons resultados, o medo de falhar, a dificuldade em conciliar a vida académica com a vida pessoal e a sensação de que todos à nossa volta estão a conseguir, menos nós.' },
       { texto: 'Talvez te tenhas identificado com algumas destas situações. Talvez tenhas reconhecido alguém que conheces.' },
       { texto: 'Por isso, antes de terminares esta experiência, queremos que tires um momento para pensar em ti e no teu próprio percurso.' },
+      { tipo: 'mensagem' },
     ],
+    proximaCena: 'mural',
+  },
+
+  // Cena 3 · O mural, onde o jogo termina
+  mural: {
+    id: 'mural',
+    capitulo: 4,
+    cenario: 'Sala_aula',
+    falas: [{ tipo: 'mural' }],
   },
 }

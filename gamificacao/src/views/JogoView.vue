@@ -3,10 +3,22 @@
   <Background
     v-if="jogo.iniciado"
     :cenario="jogo.cena.cenario"
-    :escurecer="tipo === 'pensamento'"
+    :escurecer="['pensamento', 'mensagem', 'mural'].includes(tipo)"
     :entardecer="Boolean(jogo.cena.calendario)"
   >
-    <main class="pagina">
+    <!-- Os dois ecrãs do fim não têm a barra superior: a história já acabou. -->
+    <main v-if="tipo === 'mensagem'" class="pagina final">
+      <MensagemFinal @guardar="guardarMensagem" @passar="avancar" />
+    </main>
+    <main v-else-if="tipo === 'mural'" class="pagina final">
+      <Mural
+        :mensagens="mensagensEquipa"
+        :mensagem-jogador="jogo.mensagem"
+        @terminar="terminar"
+      />
+    </main>
+
+    <main v-else class="pagina">
       <BarraSuperior :capitulo="jogo.capitulo" :indicadores="jogo.indicadores" />
       <Calendario v-if="jogo.cena.calendario" :mes="jogo.cena.calendario" />
       <CaixaDialogo
@@ -43,21 +55,34 @@
 
 <script>
 import { cenas } from '@/data/cenas'
+import { mensagensEquipa } from '@/data/mensagensMural'
 import { personagens } from '@/data/personagens'
 import { useJogoStore } from '@/stores/jogo'
 import Background from '@/components/Background.vue'
 import BarraSuperior from '@/components/BarraSuperior.vue'
 import Calendario from '@/components/Calendario.vue'
 import CaixaDialogo from '@/components/CaixaDialogo.vue'
+import MensagemFinal from '@/components/MensagemFinal.vue'
+import Mural from '@/components/Mural.vue'
 import Quadro from '@/components/Quadro.vue'
 import Transicao from '@/components/Transicao.vue'
 
 export default {
   name: 'JogoView',
-  components: { Background, BarraSuperior, Calendario, CaixaDialogo, Quadro, Transicao },
+  components: {
+    Background,
+    BarraSuperior,
+    Calendario,
+    CaixaDialogo,
+    MensagemFinal,
+    Mural,
+    Quadro,
+    Transicao,
+  },
   data() {
     return {
       jogo: useJogoStore(),
+      mensagensEquipa,
       nome: '',
       aMudar: false, // a transição está à frente da cena
       passagem: {}, // momento e local mostrados na transição
@@ -107,6 +132,13 @@ export default {
     escolher(opcao) {
       this.mudarPara(opcao.proximaCena, () => this.jogo.escolher(opcao))
     },
+    guardarMensagem(texto) {
+      this.jogo.guardarMensagem(texto)
+      this.avancar()
+    },
+    terminar() {
+      this.$router.push({ name: 'menu' })
+    },
     // Se a cena seguinte tiver "passagem", escurece o ecrã, faz a mudança
     // enquanto está escuro e volta a mostrar. Se não tiver, muda logo.
     mudarPara(idCena, mudanca) {
@@ -148,6 +180,10 @@ export default {
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
+}
+
+.final {
+  justify-content: center;
 }
 
 .inicio {

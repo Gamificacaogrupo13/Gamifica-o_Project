@@ -4,6 +4,7 @@
 //   quem       'mariana', 'tiago' ou 'protagonista'. Sem "quem", é um texto de situação.
 //   expressao  neutra, contente, surpresa, pensativa ou desanimo (só Mariana e Tiago)
 //   tipo       'pensamento', 'aviso' ou 'escolha'. Nas falas normais não é preciso.
+//              'mensagem' e 'mural' são os dois ecrãs do fim do jogo
 //   titulo     título do aviso, pergunta da escolha ou nome de quem fala sem ter
 //              avatar (nesse caso, com tipo 'fala', como o professor)
 // Dentro dos textos, {nome} é trocado pelo nome do jogador.
