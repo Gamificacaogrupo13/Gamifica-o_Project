@@ -125,5 +125,24 @@ export const cenasCapitulo4 = {
       { se: { decisao: 'final', opcao: 'maisDoQueNotas' }, tipo: 'aviso', titulo: 'Mais do que notas', texto: 'O ano ficou aquém das tuas expectativas académicas. Ainda assim, construíste relações importantes e descobriste pessoas com quem podes contar para enfrentar o que ficou por resolver.' },
       { se: { decisao: 'final', opcao: 'umPassoDeCadaVez' }, tipo: 'aviso', titulo: 'Um passo de cada vez', texto: 'Este ano foi mais difícil do que imaginavas. Algumas dificuldades continuam presentes, mas o próximo capítulo do teu percurso ainda está por escrever.' },
     ],
+    proximaCena: 'mensagemPassado',
+  },
+
+  // Cena 3 · Uma mensagem para o passado
+  mensagemPassado: {
+    id: 'mensagemPassado',
+    capitulo: 4,
+    cenario: 'Sala_aula',
+    passagem: { momento: 'Uma mensagem para o passado', local: 'Sala de aula do primeiro dia' },
+    falas: [
+      { texto: 'Passou quase um ano desde que entraste pela primeira vez nesta sala.' },
+      { texto: 'Pelo caminho, conheceste pessoas, enfrentaste dificuldades, tomaste decisões e viveste momentos que, naquela altura, ainda não conseguias imaginar.' },
+      { texto: 'Nem tudo correu como esperavas. Houve momentos de dúvida, de cansaço e, talvez, até de vontade de desistir.' },
+      { texto: 'Mas chegaste até aqui.' },
+      { texto: 'Apesar de esta história ser fictícia, muitas das situações que viveste ao longo deste jogo fazem parte da realidade de muitos estudantes universitários.' },
+      { texto: 'A pressão para alcançar bons resultados, o medo de falhar, a dificuldade em conciliar a vida académica com a vida pessoal e a sensação de que todos à nossa volta estão a conseguir, menos nós.' },
+      { texto: 'Talvez te tenhas identificado com algumas destas situações. Talvez tenhas reconhecido alguém que conheces.' },
+      { texto: 'Por isso, antes de terminares esta experiência, queremos que tires um momento para pensar em ti e no teu próprio percurso.' },
+    ],
   },
 }
