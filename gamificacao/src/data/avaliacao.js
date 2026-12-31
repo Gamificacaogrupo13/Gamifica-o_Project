@@ -30,3 +30,15 @@ export function calcularPontosAcademicos(notas, preparacao) {
   if (preparacao >= 75) pontos++
   return pontos
 }
+
+// Escolhe um dos quatro finais. O segundo tem duas versões: uma para quem chega ao fim
+// ainda em sobrecarga e outra para quem passou por ela várias vezes, mas recuperou.
+export function escolherFinal(pontos, { energia, pressao, apoio }, vezesEmSobrecarga) {
+  const estaBem = energia > 45 && pressao < 50
+
+  if (pontos >= 2) {
+    if (!estaBem) return 'precoDosResultados'
+    return vezesEmSobrecarga >= 3 ? 'recuperacao' : 'equilibrio'
+  }
+  return estaBem && apoio >= 55 ? 'maisDoQueNotas' : 'umPassoDeCadaVez'
+}

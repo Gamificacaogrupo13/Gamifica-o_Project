@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
-import { calcularFrequencia, calcularPontosAcademicos, calcularTrabalho } from '../data/avaliacao'
+import {
+  calcularFrequencia,
+  calcularPontosAcademicos,
+  calcularTrabalho,
+  escolherFinal,
+} from '../data/avaliacao'
 import { cenas } from '../data/cenas'
 import { valoresIniciais } from '../data/indicadores'
 import { useHexadStore } from './hexad'
@@ -166,6 +171,10 @@ export const useJogoStore = defineStore('jogo', {
       else this.decisoes.bemEstar = 'equilibrio'
 
       this.decisoes.amizades = apoio >= 55 ? 'proximas' : 'distantes'
+
+      // Conta em quantos dos quatro momentos o protagonista estava em sobrecarga.
+      const vezesEmSobrecarga = Object.values(this.sobrecarga).filter(Boolean).length
+      this.decisoes.final = escolherFinal(pontos, this.indicadores, vezesEmSobrecarga)
     },
     escolher(opcao) {
       // Só aceitamos uma escolha válida da cena atual, depois de lidas as falas.

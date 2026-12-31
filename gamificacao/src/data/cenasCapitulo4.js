@@ -109,5 +109,21 @@ export const cenasCapitulo4 = {
       { se: { decisao: 'apoiarMariana', opcao: 'partilhar' }, texto: 'A Mariana e o Tiago mostram maior abertura para falar sobre aquilo que sentem.' },
       { se: { decisao: 'chamadaMae', opcao: 'expectativas' }, texto: 'Recebes uma mensagem da tua mãe. Pergunta como estás antes de perguntar pelas notas.' },
     ],
+    proximaCena: 'final',
+  },
+
+  // Cena 2 · Os quatro finais. As condições estão em avaliacao.js.
+  final: {
+    id: 'final',
+    capitulo: 4,
+    cenario: 'Quarto',
+    falas: [
+      { se: { decisao: 'final', opcao: 'equilibrio' }, tipo: 'aviso', titulo: 'Encontrar o equilíbrio', texto: 'Aprendeste que havia espaço para estudar, descansar, conhecer pessoas e continuar a fazer aquilo de que gostavas.' },
+      { se: { decisao: 'final', opcao: 'precoDosResultados' }, tipo: 'aviso', titulo: 'O preço dos resultados', texto: 'Conseguir os resultados que querias trouxe-te satisfação. Mas, quando olhas para tudo aquilo de que abdicaste, perguntas-te se conseguirias ter feito algumas coisas de outra forma.' },
+      { se: { decisao: 'final', opcao: 'recuperacao' }, tipo: 'aviso', titulo: 'O preço dos resultados', texto: 'Conseguiste alcançar muitos dos resultados que pretendias. Mas também houve noites demasiado curtas, momentos em que duvidaste de ti e dias em que parecia impossível chegar a tudo.' },
+      { se: { decisao: 'final', opcao: 'recuperacao' }, tipo: 'aviso', titulo: 'O preço dos resultados', texto: 'Entretanto, foste aprendendo a abrandar. Talvez, no próximo ano, não precises de chegar tão perto do teu limite para perceberes que também mereces descansar.' },
+      { se: { decisao: 'final', opcao: 'maisDoQueNotas' }, tipo: 'aviso', titulo: 'Mais do que notas', texto: 'O ano ficou aquém das tuas expectativas académicas. Ainda assim, construíste relações importantes e descobriste pessoas com quem podes contar para enfrentar o que ficou por resolver.' },
+      { se: { decisao: 'final', opcao: 'umPassoDeCadaVez' }, tipo: 'aviso', titulo: 'Um passo de cada vez', texto: 'Este ano foi mais difícil do que imaginavas. Algumas dificuldades continuam presentes, mas o próximo capítulo do teu percurso ainda está por escrever.' },
+    ],
   },
 }
