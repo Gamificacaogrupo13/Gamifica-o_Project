@@ -21,17 +21,21 @@
     <main v-else class="pagina">
       <BarraSuperior :capitulo="jogo.capitulo" :indicadores="jogo.indicadores" />
       <Calendario v-if="jogo.cena.calendario" :mes="jogo.cena.calendario" />
-      <CaixaDialogo
-        :tipo="tipo"
-        :personagem="personagem"
-        :expressao="jogo.fala.expressao"
-        :titulo="titulo"
-        :texto="texto"
-        :opcoes="opcoes"
-        :pode-avancar="jogo.podeAvancar"
-        @escolher="escolher"
-        @avancar="avancar"
-      />
+      <div>
+        <!-- Com a "key", a dica volta a aparecer fechada em cada cena. -->
+        <Dica v-if="dica" :key="jogo.cenaAtual" :texto="dica" />
+        <CaixaDialogo
+          :tipo="tipo"
+          :personagem="personagem"
+          :expressao="jogo.fala.expressao"
+          :titulo="titulo"
+          :texto="texto"
+          :opcoes="opcoes"
+          :pode-avancar="jogo.podeAvancar"
+          @escolher="escolher"
+          @avancar="avancar"
+        />
+      </div>
     </main>
   </Background>
 
@@ -55,13 +59,16 @@
 
 <script>
 import { cenas } from '@/data/cenas'
+import { dicas } from '@/data/dicas'
 import { mensagensEquipa } from '@/data/mensagensMural'
 import { personagens } from '@/data/personagens'
+import { useHexadStore } from '@/stores/hexad'
 import { useJogoStore } from '@/stores/jogo'
 import Background from '@/components/Background.vue'
 import BarraSuperior from '@/components/BarraSuperior.vue'
 import Calendario from '@/components/Calendario.vue'
 import CaixaDialogo from '@/components/CaixaDialogo.vue'
+import Dica from '@/components/Dica.vue'
 import MensagemFinal from '@/components/MensagemFinal.vue'
 import Mural from '@/components/Mural.vue'
 import Quadro from '@/components/Quadro.vue'
@@ -74,6 +81,7 @@ export default {
     BarraSuperior,
     Calendario,
     CaixaDialogo,
+    Dica,
     MensagemFinal,
     Mural,
     Quadro,
@@ -81,6 +89,7 @@ export default {
   },
   data() {
     return {
+      hexad: useHexadStore(),
       jogo: useJogoStore(),
       mensagensEquipa,
       nome: '',
@@ -118,6 +127,11 @@ export default {
         ...opcao,
         bloqueada: this.jogo.estaBloqueada(opcao),
       }))
+    },
+    // A pergunta do perfil dominante, só enquanto há opções e nas cenas que têm dica.
+    dica() {
+      if (!this.opcoes.length) return ''
+      return dicas[this.jogo.cenaAtual]?.[this.hexad.perfilDominante?.id] || ''
     },
   },
   methods: {
