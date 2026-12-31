@@ -17,6 +17,9 @@
 //     mostra o primeiro texto que corresponda ao que o jogador escolheu; o último serve
 //     para os restantes casos
 //
+// Uma fala com "se" só aparece a quem tomou essa decisão:
+//   { se: { decisao: 'noiteLivre', opcao: 'amigos' }, texto: '...' }
+//
 // Com "passagem", a cena começa com uma transição que mostra o momento e o local.
 // Usa-se quando muda o sítio ou passa tempo. Com "soSeMudarLocal", só aparece a quem
 // vem de outro sítio.
@@ -31,6 +34,7 @@
 // por exemplo). "guardarProva" guarda os indicadores para a nota da frequência e
 // "calcularNotas" calcula as duas notas. "guardarApoio" guarda o apoio social antes das
 // férias e "registarSobrecarga" regista se o protagonista está em sobrecarga nesse momento.
+// "fazerBalanco" resume o ano no fim do jogo e guarda o resultado como decisões.
 //
 // Uma opção com "apoioMinimo" fica bloqueada se o apoio antes das férias for menor. Nesse
 // caso, aparece com o texto de "bloqueio".

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { calcularFrequencia, calcularTrabalho } from '../data/avaliacao'
+import { calcularFrequencia, calcularPontosAcademicos, calcularTrabalho } from '../data/avaliacao'
 import { cenas } from '../data/cenas'
 import { valoresIniciais } from '../data/indicadores'
 import { useHexadStore } from './hexad'
@@ -26,12 +26,19 @@ export const useJogoStore = defineStore('jogo', {
     // A store guarda só o id da cena; os dados estão em cenas.js.
     cena: (state) => cenas[state.cenaAtual],
 
+    // Só as falas que contam nesta partida: as que têm "se" dependem de uma decisão.
+    falas(state) {
+      return this.cena.falas.filter(
+        ({ se }) => !se || state.decisoes[se.decisao] === se.opcao,
+      )
+    },
+
     fala(state) {
-      return this.cena.falas[state.falaAtual]
+      return this.falas[state.falaAtual]
     },
 
     naUltimaFala(state) {
-      return state.falaAtual === this.cena.falas.length - 1
+      return state.falaAtual === this.falas.length - 1
     },
 
     // O id da cena que vem a seguir. Pode ser sempre a mesma ou depender
@@ -121,6 +128,7 @@ export const useJogoStore = defineStore('jogo', {
       // A nota da frequência usa os indicadores deste momento, não os seguintes.
       if (this.cena.guardarProva) this.indicadoresProva = { ...this.indicadores }
       if (this.cena.calcularNotas) this.calcularNotas()
+      if (this.cena.fazerBalanco) this.fazerBalanco()
       if (this.cena.guardarApoio) this.apoioAntesFerias = this.indicadores.apoio
 
       const momento = this.cena.registarSobrecarga
@@ -141,6 +149,23 @@ export const useJogoStore = defineStore('jogo', {
         this.decisoes.resultado = 'mistos'
         this.decisoes.notaBaixa = frequencia < 14 ? 'frequencia' : 'trabalho'
       }
+    },
+    // Olha para o fim do ano e guarda o resultado como decisões, tal como nas notas.
+    fazerBalanco() {
+      const { energia, pressao, preparacao, apoio } = this.indicadores
+      const pontos = calcularPontosAcademicos(this.notas, preparacao)
+      const cansado = energia <= 45
+      const pressionado = pressao >= 50
+
+      if (pontos === 3) this.decisoes.percursoAcademico = 'elevado'
+      else if (pontos > 0) this.decisoes.percursoAcademico = 'intermedio'
+      else this.decisoes.percursoAcademico = 'baixo'
+
+      if (cansado && pressionado) this.decisoes.bemEstar = 'cansaco'
+      else if (cansado || pressionado) this.decisoes.bemEstar = 'altosEBaixos'
+      else this.decisoes.bemEstar = 'equilibrio'
+
+      this.decisoes.amizades = apoio >= 55 ? 'proximas' : 'distantes'
     },
     escolher(opcao) {
       // Só aceitamos uma escolha válida da cena atual, depois de lidas as falas.

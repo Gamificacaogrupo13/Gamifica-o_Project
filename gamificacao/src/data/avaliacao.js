@@ -1,4 +1,4 @@
-// Regras para calcular as notas do Capítulo 2.
+// Regras para calcular as notas do Capítulo 2 e o balanço do Capítulo 4.
 
 // Valores que cada decisão dá ao trabalho de grupo (a soma vai de 10 a 20).
 const pontosTrabalho = {
@@ -20,4 +20,13 @@ export function calcularTrabalho(decisoes) {
 export function calcularFrequencia({ energia, pressao, preparacao, apoio }) {
   const soma = preparacao * 65 + energia * 20 + (100 - pressao) * 10 + apoio * 5
   return Math.round(soma / 500)
+}
+
+// Um ponto por cada condição cumprida, de 0 a 3. O jogador não vê esta soma.
+export function calcularPontosAcademicos(notas, preparacao) {
+  let pontos = 0
+  if (notas.frequencia >= 14) pontos++
+  if (notas.trabalho >= 14) pontos++
+  if (preparacao >= 75) pontos++
+  return pontos
 }
