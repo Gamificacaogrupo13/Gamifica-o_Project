@@ -10,10 +10,11 @@
           <button v-if="hexad.concluido && jogo.iniciado" class="botao" type="button" @click="novoJogo">
             Começar um jogo novo
           </button>
-          <RouterLink class="botao" :to="{ name: 'hexad' }">Descobrir o meu perfil de jogador</RouterLink>
+          <!-- Um só botão para o perfil: o questionário repete-se na página do resultado. -->
           <RouterLink v-if="hexad.concluido" class="botao" :to="{ name: 'hexad-resultado' }">
-            Ver o meu resultado
+            Ver o meu perfil de jogador
           </RouterLink>
+          <RouterLink v-else class="botao" :to="{ name: 'hexad' }">Descobrir o meu perfil de jogador</RouterLink>
         </nav>
       </Quadro>
     </main>

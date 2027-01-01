@@ -28,20 +28,19 @@
         </div>
       </div>
 
-      <button
-        class="botao ver-dados"
-        type="button"
-        :aria-expanded="mostrarDados"
-        aria-controls="dados-perfis"
-        @click="mostrarDados = !mostrarDados"
-      >
-        {{ mostrarDados ? 'Ver menos dados' : 'Ver mais dados' }}
-      </button>
-
       <nav class="navegacao">
         <button class="botao" type="button" @click="repetir">Repetir o questionário</button>
-        <RouterLink :to="{ name: 'menu' }">Voltar ao menu</RouterLink>
-        <RouterLink :to="{ name: 'jogo' }">Ir para o jogo</RouterLink>
+        <button
+          class="botao"
+          type="button"
+          :aria-expanded="mostrarDados"
+          aria-controls="dados-perfis"
+          @click="mostrarDados = !mostrarDados"
+        >
+          {{ mostrarDados ? 'Ver menos dados' : 'Ver mais dados' }}
+        </button>
+        <RouterLink class="botao" :to="{ name: 'menu' }">Voltar ao menu</RouterLink>
+        <RouterLink class="botao principal" :to="{ name: 'jogo' }">Ir para o jogo</RouterLink>
       </nav>
     </Quadro>
   </main>
@@ -105,11 +104,6 @@ export default {
   opacity: .8;
 }
 
-.ver-dados {
-  display: block;
-  margin: 12px 0 0 auto;
-}
-
 .dados {
   display: grid;
   grid-template-rows: 0fr;
@@ -162,11 +156,9 @@ progress {
 
 .navegacao {
   margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* duas colunas iguais, para os botões alinharem */
   gap: 12px;
-  justify-content: space-between;
-  align-items: center;
 }
 
 .botao {
@@ -176,7 +168,16 @@ progress {
   background: transparent;
   color: #F5E6D3;
   font: inherit;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+}
+
+/* O passo seguinte destaca-se dos outros botões. */
+.principal {
+  background: #F09467;
+  border-color: #F09467;
+  color: #1B0835;
 }
 
 .botao:hover,
@@ -186,7 +187,14 @@ progress {
   color: #1B0835;
 }
 
-.navegacao a {
-  color: inherit;
+.principal:hover,
+.principal:focus-visible {
+  border-color: #F5E6D3;
+}
+
+@media (max-width: 600px) {
+  .navegacao {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

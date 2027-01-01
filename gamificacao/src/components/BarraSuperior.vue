@@ -10,7 +10,7 @@
         </li>
       </ul>
 
-      <RouterLink :to="{ name: 'menu' }">Menu</RouterLink>
+      <RouterLink class="menu" :to="{ name: 'menu' }">Voltar ao menu</RouterLink>
     </div>
   </Quadro>
 </template>
@@ -50,7 +50,7 @@ export default {
   margin: -18px 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
+  gap: 12px 24px;
   align-items: center;
 }
 
@@ -65,8 +65,8 @@ export default {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px 16px;
 }
 
 .indicadores span {
@@ -97,8 +97,18 @@ progress::-moz-progress-bar {
   background: #F09467;
 }
 
-a {
+.menu {
+  padding: 8px 12px;
+  border: 2px solid #F5E6D3;
   color: inherit;
+  text-decoration: none;
+}
+
+.menu:hover,
+.menu:focus-visible {
+  background: #F09467;
+  border-color: #F09467;
+  color: #1B0835;
 }
 
 @media (prefers-reduced-motion: reduce) {
